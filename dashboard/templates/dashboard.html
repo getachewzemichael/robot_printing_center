@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Robot Printing Center{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-4">Dashboard</h2>
+
+<!-- KPI Cards & Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow p-3">
+            <h6>Total Materials</h6>
+            <h3 class="text-primary">{{ total_materials }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow p-3">
+            <h6>Low Stock Items</h6>
+            <h3 class="text-danger">{{ low_stock.count }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow p-3">
+            <h6>Total Stock Quantity</h6>
+            <h3 class="text-success">{{ total_stock_quantity }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Sales Chart -->
+<div class="card shadow mb-4">
+    <div class="card-header bg-primary text-white">
+        Daily Sales
+    </div>
+    <div class="card-body">
+        <canvas id="salesChart" height="100"></canvas>
+    </div>
+</div>
+
+<script>
+const ctx = document.getElementById('salesChart').getContext('2d');
+const labels = [
+    {% for day in sales_per_day %}
+        '{{ day.day }}',
+    {% endfor %}
+];
+const data = {
+    labels: labels,
+    datasets: [{
+        label: 'Daily Sales ($)',
+        data: [
+            {% for day in sales_per_day %}
+                {{ day.total }},
+            {% endfor %}
+        ],
+        fill: false,
+        borderColor: 'rgb(75, 192, 192)',
+        tension: 0.1
+    }]
+};
+new Chart(ctx, { type: 'line', data: data });
+</script>
+
+{% endblock %}
